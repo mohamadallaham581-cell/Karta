@@ -1,0 +1,25 @@
+<body>
+<div class="box">
+  <div class="row">
+    <strong>Karta</strong>
+    <div>
+      <button id="t1" class="tab on" onclick="mode('c')">زبون</button>
+      <button id="t2" class="tab" onclick="mode('a')">إدارة</button>
+    </div>
+  </div>
+  <div id="cView">
+    <div class="card row"><span>نقاطك</span><strong id="pts">0 / 10</strong></div>
+    <div id="menu"></div>
+    <div class="card">
+      <div id="cart">السلة فارغة</div>
+      <input id="name" placeholder="اسم الزبون">
+      <button class="wa" onclick="send()">إرسال عبر واتساب</button>
+    </div>
+  </div>
+  <div id="aView" style="display:none">
+    <div class="card row"><span>المبيعات</span><strong id="sales">0</strong><span>5%</span><strong id="comm">0</strong></div>
+    <div class="card"><input id="wa" placeholder="963957368790"><button class="btn" onclick="saveWa()">حفظ الرقم</button></div>
+    <div class="card"><input id="in" placeholder="اسم الصنف"><input id="ip" type="number" placeholder="السعر"><button class="btn" onclick="add()">إضافة</button></div>
+    <div id="orders"></div>
+  </div>
+</div>
