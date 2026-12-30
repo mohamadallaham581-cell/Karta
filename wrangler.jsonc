@@ -4,11 +4,5 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./"
-  },
-  "kv_namespaces": [
-    {
-      "binding": "ORDERS_KV",
-      "id": "PUT_FULL_ORDERS_KV_ID_HERE"
-    }
-  ]
+  }
 }
