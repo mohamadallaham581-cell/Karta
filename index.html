@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karta</title>
+<style>
+body{font-family:system-ui;background:#0f172a;color:#fff;margin:0;padding:16px}
+.box{max-width:480px;margin:auto;background:#1e293b;padding:16px;border-radius:14px}
+button{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}
+.tab{background:#334155;color:#fff}.on{background:#10b981;color:#052e16}
+.card{background:#0f172a;padding:10px;border-radius:10px;margin:8px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+input{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin:6px 0}
+.wa{background:#22c55e;color:#052e16;width:100%}
+.btn{background:#f59e0b;color:#111}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="row">
+    <strong>Karta</strong>
+    <div>
+      <button id="t1" class="tab on" onclick="mode('c')">الزبون</button>
+      <button id="t2" class="tab" onclick="mode('a')">الإدارة</button>
+    </div>
+  </div>
+  <div id="cView">
+    <div class="card row"><span>نقاطك</span><strong id="pts">0 / 10</strong></div>
+    <div id="menu"></div>
+    <div class="card">
+      <div id="cart">السلة فارغة</div>
+      <input id="name" placeholder="اسم الزبون">
+      <button class="wa" onclick="send()">إرسال الطلب عبر واتساب</button>
+    </div>
+  </div>
+  <div id="aView" style="display:none">
+    <div class="card row"><span>المبيعات المؤكدة</span><strong id="sales">0</strong></div>
+    <div class="card row"><span>العمولة (5%)</span><strong id="comm">0</strong></div>
+    <div class="card">
+      <input id="wa" placeholder="رقم واتساب المطعم">
+      <button class="btn" onclick="saveWa()">حفظ الرقم</button>
+    </div>
+    <div class="card">
+      <input id="in" placeholder="اسم الصنف">
+      <input id="ip" type="number" placeholder="السعر">
+      <button class="btn" onclick="add()">إضافة صنف</button>
+    </div>
+    <div id="orders"></div>
+  </div>
+</div>
+<script>
+const D=JSON.parse(localStorage.getItem('karta_s')||'null')||{wa:'963957368790',pts:0,m:[{id:1,n:'شاورما عربي',p:60000},{id:2,n:'بطاطا وسط',p:25000}],c:[],o:[]};
+const sv=()=>{localStorage.setItem('karta_s',JSON.stringify(D));draw();};
+const mode=x=>{cView.style.display=x==='c'?'block':'none';aView.style.display=x==='a'?'block':'none';t1.classList.toggle('on',x==='c');t2.classList.toggle('on',x==='a');draw();};
+const addC=id=>{const x=D.m.find(i=>i.id===id),f=D.c.find(i=>i.id===id);f?f.q++:D.c.push({id:x.id,n:x.n,p:x.p,q:1});sv();};
+function send(){
+  if(!D.c.length)return alert('اختر صنفاً');
+  const tot=D.c.reduce((s,i)=>s+i.p*i.q,0);
+  const o={id:Date.now(),n:name.value||'زبون',tot,ok:0};
+  D.o.unshift(o);
+  const txt=`طلب Karta - ${o.n}\n`+D.c.map(i=>`${i.q}x ${i.n}`).join('\n')+`\nالمجموع: ${tot}`;
+  D.c=[];sv();
+  location.href=`https://wa.me/${D.wa}?text=${encodeURIComponent(txt)}`;
+}
+const ok=id=>{const o=D.o.find(x=>x.id===id);if(o&&!o.ok){o.ok=1;D.pts=(D.pts+1)%11;sv();}};
+const saveWa=()=>{D.wa=wa.value.replace(/\D/g,'')||'963957368790';sv();};
+const add=()=>{const n=document.getElementById('in'),p=document.getElementById('ip');if(!n.value||!p.value)return;D.m.push({id:Date.now(),n:n.value,p:+p.value});n.value='';p.value='';sv();};
+function draw(){
+  pts.textContent=`${D.pts} / 10`;
+  menu.innerHTML=D.m.map(i=>`<div class="card row"><div>${i.n} (${i.p})</div><button class="btn" onclick="addC(${i.id})">أضف</button></div>`).join('');
+  const tot=D.c.reduce((s,i)=>s+i.p*i.q,0);
+  cart.innerHTML=D.c.length?D.c.map(i=>`${i.q}x ${i.n}`).join(', ')+` — <b>${tot}</b>`:'السلة فارغة';
+  const s=D.o.filter(x=>x.ok).reduce((a,b)=>a+b.tot,0);
+  sales.textContent=s;comm.textContent=Math.round(s*0.05);wa.value=D.wa;
+  orders.innerHTML=D.o.map(o=>`<div class="card row"><div>${o.n} (${o.tot})</div>${o.ok?'<span>مؤكد</span>':`<button class="btn" onclick="ok(${o.id})">تأكيد</button>`}</div>`).join('');
+}
+draw();
+</script>
+</body>
+</html>
