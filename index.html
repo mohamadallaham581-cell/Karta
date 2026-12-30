@@ -1,81 +1,636 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Karta</title>
-<style>
-body{font-family:system-ui;background:#0f172a;color:#fff;margin:0;padding:16px}
-.box{max-width:480px;margin:auto;background:#1e293b;padding:16px;border-radius:14px}
-button{border:0;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}
-.tab{background:#334155;color:#fff}.on{background:#10b981;color:#052e16}
-.card{background:#0f172a;padding:10px;border-radius:10px;margin:8px 0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-input{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin:6px 0}
-.wa{background:#22c55e;color:#052e16;width:100%}
-.btn{background:#f59e0b;color:#111}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Karta</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #131c2e;
+      --border: #25334d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #16a34a;
+      --amber: #f59e0b;
+      --red: #dc2626;
+      --slate: #1e293b;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+    .top, .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tabs, .actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab { background: var(--slate); color: var(--text); }
+    .tab.active { background: var(--green); color: #fff; }
+    .box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 9px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      flex-shrink: 0;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+    }
+    input[type="file"] { padding: 8px; border-style: dashed; color: var(--muted); font-size: 13px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { background: var(--slate); color: var(--text); padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-ok { background: rgba(22,163,74,.2); color: #4ade80; }
+    .badge-off { background: rgba(220,38,38,.2); color: #f87171; }
+    .btn-amber { background: var(--amber); color: #111827; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-slate { background: var(--slate); color: var(--text); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .full { width: 100%; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .archive-item { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; display: grid; gap: 3px; }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16a34a, #f59e0b);
+      transition: width 0.3s ease;
+    }
+    .progress-fill.ready {
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+    }
+    .reward-banner {
+      background: rgba(245,158,11,.15);
+      border: 1px solid var(--amber);
+      color: #fde68a;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
-<div class="box">
-  <div class="row">
-    <strong>Karta</strong>
-    <div>
-      <button id="t1" class="tab on" onclick="mode('c')">الزبون</button>
-      <button id="t2" class="tab" onclick="mode('a')">الإدارة</button>
+  <div class="app">
+    <div class="top">
+      <div class="tabs">
+        <button id="tabAdmin" class="tab" onclick="requestAdminTab()">الإدارة</button>
+        <button id="tabCustomer" class="tab active" onclick="switchTab('customer')">الزبون</button>
+      </div>
+      <div class="actions">
+        <button id="lockAdminBtn" class="btn-slate hidden" onclick="lockAdmin()">قفل</button>
+        <strong>Karta</strong>
+      </div>
     </div>
+
+    <section id="adminView" class="box hidden">
+      <div class="box">
+        <div class="row"><span>المبيعات المؤكدة</span><strong id="confirmedSales">0</strong></div>
+        <div class="row"><span>العمولة (5%)</span><strong id="commissionVal">0</strong></div>
+        <div class="actions">
+          <button class="btn-green" onclick="sendDailySummary()">ملخص اليوم لواتساب</button>
+          <button class="btn-blue" onclick="copyCustomerLink()">نسخ رابط الزبون</button>
+          <button class="btn-red" onclick="archiveAndResetSales()">تصفير وأرشفة</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <strong>أرشيف المبيعات والعمولات</strong>
+        <div class="grid-3">
+          <input id="searchYear" type="number" placeholder="السنة" oninput="renderArchive()" />
+          <input id="searchMonth" type="number" min="1" max="12" placeholder="الشهر" oninput="renderArchive()" />
+          <input id="searchDay" type="number" min="1" max="31" placeholder="اليوم" oninput="renderArchive()" />
+        </div>
+        <div class="row">
+          <span id="archiveSummary" class="muted">إجمالي البحث: 0 | العمولة: 0</span>
+          <button class="btn-slate" onclick="clearArchiveFilter()">مسح البحث</button>
+        </div>
+        <div id="archiveList"></div>
+      </div>
+
+      <div class="box">
+        <strong>إعدادات النقاط</strong>
+        <div class="row">
+          <span class="muted">نقاط الزبون: <strong id="adminPointsVal">0</strong></span>
+          <div class="actions">
+            <button class="btn-slate" onclick="adjustCustomerPoints(-1)">-1</button>
+            <button class="btn-slate" onclick="adjustCustomerPoints(1)">+1</button>
+            <button class="btn-red" onclick="setCustomerPoints(0)">تصفير</button>
+          </div>
+        </div>
+        <input id="pointsGoalInput" type="number" min="1" placeholder="عدد النقاط المطلوبة للمكافأة" />
+        <input id="minOrderForPointInput" type="number" min="0" placeholder="الحد الأدنى للطلب لإضافة نقطة (0 = بدون حد)" />
+        <input id="customerPointsInput" type="number" min="0" placeholder="تعيين نقاط الزبون يدوياً" />
+        <button class="btn-amber" onclick="savePointsConfig()">حفظ إعدادات النقاط</button>
+      </div>
+
+      <div class="box">
+        <strong>واتساب ورمز الإدارة</strong>
+        <input id="waPhone" placeholder="رقم واتساب (مثال: 963957368790)" />
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="رمز PIN (الافتراضي: 2007)" />
+        <button class="btn-amber" onclick="saveSettings()">حفظ الإعدادات</button>
+      </div>
+
+      <div class="box">
+        <strong>إضافة صنف</strong>
+        <input id="itemName" placeholder="اسم الصنف" />
+        <input id="itemPrice" type="number" placeholder="السعر" />
+        <input id="itemImage" type="file" accept="image/*" />
+        <input id="editItemImageInput" type="file" accept="image/*" class="hidden" />
+        <button class="btn-amber" onclick="addItem()">إضافة صنف</button>
+        <div id="adminItemsList"></div>
+      </div>
+
+      <div class="box">
+        <div class="row">
+          <strong>الطلبات</strong>
+          <select id="orderFilter" onchange="render()" style="width:auto;padding:6px 10px;">
+            <option value="all">الكل</option>
+            <option value="pending">بانتظار</option>
+            <option value="confirmed">مؤكد</option>
+            <option value="cancelled">ملغى</option>
+          </select>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+
+      <div class="box">
+        <strong>نسخ احتياطي (JSON)</strong>
+        <div class="actions">
+          <button class="btn-slate" onclick="exportBackup()">تصدير</button>
+          <button class="btn-slate" onclick="importBackupInput.click()">استعادة</button>
+          <button class="btn-red" onclick="resetFresh()">تصفير جديد</button>
+        </div>
+        <textarea id="backupArea" rows="3" placeholder="JSON..."></textarea>
+        <input id="importBackupInput" type="file" accept="application/json,.json" class="hidden" />
+      </div>
+    </section>
+
+    <section id="customerView" class="box">
+      <div class="box">
+        <div class="row"><span>نقاطك</span><strong id="pointsView">0 / 10</strong></div>
+        <div class="progress-track"><div id="pointsBarFill" class="progress-fill"></div></div>
+        <div class="row">
+          <span id="pointsBarText" class="muted">باقي 10 نقاط للمكافأة</span>
+          <strong id="pointsPct" class="muted">0%</strong>
+        </div>
+        <div id="minOrderHint" class="muted hidden"></div>
+        <div id="rewardBanner" class="reward-banner hidden">مبروك! وصلت للحد المطلوب — أنت مؤهل لمكافأة مجانية.</div>
+      </div>
+
+      <div class="box" id="customerItemsList"></div>
+
+      <div class="box">
+        <div class="row">
+          <strong>السلة</strong>
+          <button class="btn-slate" onclick="clearCart()">تفريغ السلة</button>
+        </div>
+        <div id="cartItemsList"></div>
+        <div id="cartSummary" class="muted">السلة فارغة</div>
+        <input id="customerName" placeholder="اسم الزبون" />
+        <input id="orderNote" placeholder="ملاحظة للطلب (اختياري)" />
+        <div class="chips">
+          <button class="chip" onclick="appendNote('بدون ثوم')">بدون ثوم</button>
+          <button class="chip" onclick="appendNote('حار')">حار</button>
+          <button class="chip" onclick="appendNote('إضافات')">إضافات</button>
+          <button class="chip" onclick="appendNote('بدون بصل')">بدون بصل</button>
+        </div>
+        <button class="btn-green full" onclick="sendOrder()">إرسال الطلب عبر واتساب</button>
+      </div>
+    </section>
   </div>
-  <div id="cView">
-    <div class="card row"><span>نقاطك</span><strong id="pts">0 / 10</strong></div>
-    <div id="menu"></div>
-    <div class="card">
-      <div id="cart">السلة فارغة</div>
-      <input id="name" placeholder="اسم الزبون">
-      <button class="wa" onclick="send()">إرسال الطلب عبر واتساب</button>
-    </div>
-  </div>
-  <div id="aView" style="display:none">
-    <div class="card row"><span>المبيعات المؤكدة</span><strong id="sales">0</strong></div>
-    <div class="card row"><span>العمولة (5%)</span><strong id="comm">0</strong></div>
-    <div class="card">
-      <input id="wa" placeholder="رقم واتساب المطعم">
-      <button class="btn" onclick="saveWa()">حفظ الرقم</button>
-    </div>
-    <div class="card">
-      <input id="in" placeholder="اسم الصنف">
-      <input id="ip" type="number" placeholder="السعر">
-      <button class="btn" onclick="add()">إضافة صنف</button>
-    </div>
-    <div id="orders"></div>
-  </div>
-</div>
-<script>
-const D=JSON.parse(localStorage.getItem('karta_s')||'null')||{wa:'963957368790',pts:0,m:[{id:1,n:'شاورما عربي',p:60000},{id:2,n:'بطاطا وسط',p:25000}],c:[],o:[]};
-const sv=()=>{localStorage.setItem('karta_s',JSON.stringify(D));draw();};
-const mode=x=>{cView.style.display=x==='c'?'block':'none';aView.style.display=x==='a'?'block':'none';t1.classList.toggle('on',x==='c');t2.classList.toggle('on',x==='a');draw();};
-const addC=id=>{const x=D.m.find(i=>i.id===id),f=D.c.find(i=>i.id===id);f?f.q++:D.c.push({id:x.id,n:x.n,p:x.p,q:1});sv();};
-function send(){
-  if(!D.c.length)return alert('اختر صنفاً');
-  const tot=D.c.reduce((s,i)=>s+i.p*i.q,0);
-  const o={id:Date.now(),n:name.value||'زبون',tot,ok:0};
-  D.o.unshift(o);
-  const txt=`طلب Karta - ${o.n}\n`+D.c.map(i=>`${i.q}x ${i.n}`).join('\n')+`\nالمجموع: ${tot}`;
-  D.c=[];sv();
-  location.href=`https://wa.me/${D.wa}?text=${encodeURIComponent(txt)}`;
-}
-const ok=id=>{const o=D.o.find(x=>x.id===id);if(o&&!o.ok){o.ok=1;D.pts=(D.pts+1)%11;sv();}};
-const saveWa=()=>{D.wa=wa.value.replace(/\D/g,'')||'963957368790';sv();};
-const add=()=>{const n=document.getElementById('in'),p=document.getElementById('ip');if(!n.value||!p.value)return;D.m.push({id:Date.now(),n:n.value,p:+p.value});n.value='';p.value='';sv();};
-function draw(){
-  pts.textContent=`${D.pts} / 10`;
-  menu.innerHTML=D.m.map(i=>`<div class="card row"><div>${i.n} (${i.p})</div><button class="btn" onclick="addC(${i.id})">أضف</button></div>`).join('');
-  const tot=D.c.reduce((s,i)=>s+i.p*i.q,0);
-  cart.innerHTML=D.c.length?D.c.map(i=>`${i.q}x ${i.n}`).join(', ')+` — <b>${tot}</b>`:'السلة فارغة';
-  const s=D.o.filter(x=>x.ok).reduce((a,b)=>a+b.tot,0);
-  sales.textContent=s;comm.textContent=Math.round(s*0.05);wa.value=D.wa;
-  orders.innerHTML=D.o.map(o=>`<div class="card row"><div>${o.n} (${o.tot})</div>${o.ok?'<span>مؤكد</span>':`<button class="btn" onclick="ok(${o.id})">تأكيد</button>`}</div>`).join('');
-}
-draw();
-</script>
+
+  <script>
+    const KEY = 'karta_clean_v1';
+    const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">' +
+      '<rect width="96" height="96" rx="14" fill="#1e293b"/>' +
+      '<text x="48" y="54" text-anchor="middle" fill="#94a3b8" font-size="16" font-family="sans-serif">Karta</text></svg>'
+    );
+
+    const freshState = () => ({
+      phone: '963957368790',
+      adminPin: '2007',
+      confirmedSales: 0,
+      points: 0,
+      pointsGoal: 10,
+      minOrderForPoint: 0,
+      items: [
+        { id: 1, name: 'شاورما عربي', price: 60000, available: true, image: FALLBACK_IMG },
+        { id: 2, name: 'بطاطا وسط', price: 25000, available: true, image: FALLBACK_IMG }
+      ],
+      cart: [],
+      orders: [],
+      salesArchive: []
+    });
+
+    let state = loadState();
+    let adminUnlocked = false;
+    let editingItemId = null;
+
+    const normGoal = v => (Number.isFinite(Number(v)) && Number(v) >= 1 ? Math.round(Number(v)) : 10);
+    const normMin = v => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.round(Number(v)) : 0);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        return raw ? Object.assign(freshState(), JSON.parse(raw)) : freshState();
+      } catch {
+        return freshState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); }
+      catch { alert('مساحة التخزين المحلية ممتلئة؛ جرّب صورة أصغر.'); }
+      render();
+    }
+
+    function switchTab(tab) {
+      const isAdmin = tab === 'admin';
+      adminView.classList.toggle('hidden', !isAdmin);
+      customerView.classList.toggle('hidden', isAdmin);
+      tabAdmin.classList.toggle('active', isAdmin);
+      tabCustomer.classList.toggle('active', !isAdmin);
+      lockAdminBtn.classList.toggle('hidden', !adminUnlocked);
+    }
+
+    function requestAdminTab() {
+      if (adminUnlocked) return switchTab('admin');
+      const entered = prompt('أدخل رمز PIN للإدارة:');
+      if (entered === null) return;
+      if (entered.trim() === String(state.adminPin || '2007')) {
+        adminUnlocked = true;
+        switchTab('admin');
+      } else alert('رمز PIN غير صحيح.');
+    }
+
+    function lockAdmin() { adminUnlocked = false; switchTab('customer'); }
+
+    function setCustomerPoints(v) { state.points = Math.max(0, Math.round(Number(v) || 0)); saveState(); }
+    function adjustCustomerPoints(d) { setCustomerPoints(state.points + d); }
+
+    function savePointsConfig() {
+      if (pointsGoalInput.value.trim() !== '') state.pointsGoal = normGoal(pointsGoalInput.value);
+      if (minOrderForPointInput.value.trim() !== '') state.minOrderForPoint = normMin(minOrderForPointInput.value);
+      if (customerPointsInput.value.trim() !== '') state.points = Math.max(0, Math.round(Number(customerPointsInput.value) || 0));
+      customerPointsInput.value = '';
+      saveState();
+      alert('تم حفظ إعدادات النقاط.');
+    }
+
+    function saveSettings() {
+      if (waPhone.value.trim()) state.phone = waPhone.value.trim();
+      if (adminPinInput.value.trim()) state.adminPin = adminPinInput.value.trim();
+      adminPinInput.value = '';
+      saveState();
+      alert('تم حفظ الإعدادات.');
+    }
+
+    function compressImage(file, maxSize = 240, quality = 0.72) {
+      return new Promise(resolve => {
+        if (!file) return resolve(FALLBACK_IMG);
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const s = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * s));
+            c.height = Math.max(1, Math.round(img.height * s));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(FALLBACK_IMG);
+          img.src = String(r.result || '');
+        };
+        r.onerror = () => resolve(FALLBACK_IMG);
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function addItem() {
+      const name = itemName.value.trim();
+      const price = Number(itemPrice.value);
+      if (!name || !price || price <= 0) return;
+      const image = await compressImage(itemImage.files && itemImage.files[0]);
+      state.items.push({ id: Date.now(), name, price, available: true, image });
+      itemName.value = ''; itemPrice.value = ''; itemImage.value = '';
+      saveState();
+    }
+
+    function editItemDetails(id) {
+      const it = state.items.find(x => x.id === id);
+      if (!it) return;
+      const n = prompt('اسم الصنف:', it.name);
+      if (n === null) return;
+      const p = Number(prompt('السعر:', it.price));
+      if (!n.trim() || !p || p <= 0) return;
+      it.name = n.trim(); it.price = p;
+      saveState();
+    }
+
+    function toggleAvailability(id) {
+      const it = state.items.find(x => x.id === id);
+      if (!it) return;
+      it.available = it.available === false ? true : false;
+      saveState();
+    }
+
+    function startEditImage(id) { editingItemId = id; editItemImageInput.value = ''; editItemImageInput.click(); }
+
+    editItemImageInput.addEventListener('change', async () => {
+      const f = editItemImageInput.files && editItemImageInput.files[0];
+      if (!f || editingItemId === null) return;
+      const it = state.items.find(x => x.id === editingItemId);
+      if (it) it.image = await compressImage(f);
+      editingItemId = null; editItemImageInput.value = '';
+      saveState();
+    });
+
+    function deleteItem(id) { state.items = state.items.filter(x => x.id !== id); saveState(); }
+
+    function addToCart(id) {
+      const it = state.items.find(x => x.id === id && x.available !== false);
+      if (!it) return;
+      const ex = state.cart.find(x => x.id === id);
+      if (ex) ex.qty += 1;
+      else state.cart.push({ id: it.id, name: it.name, price: it.price, qty: 1 });
+      saveState();
+    }
+
+    function changeQty(id, d) {
+      const i = state.cart.findIndex(x => x.id === id);
+      if (i === -1) return;
+      state.cart[i].qty += d;
+      if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
+      saveState();
+    }
+
+    function clearCart() { state.cart = []; saveState(); }
+    function appendNote(t) { orderNote.value = orderNote.value.trim() ? orderNote.value.trim() + '، ' + t : t; }
+
+    function confirmOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o || o.status === 'confirmed') return;
+      o.status = 'confirmed';
+      const total = Number(o.total || 0);
+      state.confirmedSales += total;
+      const goal = normGoal(state.pointsGoal);
+      const minOrder = normMin(state.minOrderForPoint);
+      if (o.rewardUsed) state.points = 0;
+      else if (total >= minOrder) state.points = Math.min(goal, state.points + 1);
+      else alert(`تم التأكيد، ولم تُضف نقطة لأن الطلب (${total}) أقل من الحد الأدنى (${minOrder}).`);
+      saveState();
+    }
+
+    function cancelOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      if (o.status === 'confirmed') state.confirmedSales = Math.max(0, state.confirmedSales - Number(o.total || 0));
+      o.status = 'cancelled';
+      saveState();
+    }
+
+    function sendOrder() {
+      if (!state.cart.length) return;
+      const name = customerName.value.trim() || 'زبون';
+      const note = orderNote.value.trim();
+      const goal = normGoal(state.pointsGoal);
+      const minOrder = normMin(state.minOrderForPoint);
+      const total = state.cart.reduce((s, x) => s + Number(x.price) * Number(x.qty || 1), 0);
+      const rewardUsed = state.points >= goal;
+      const lines = state.cart.map(x => `- ${x.name} ×${x.qty} (سعر الوحدة: ${x.price} | المجموع: ${x.price * x.qty})`).join('\n');
+      state.orders.unshift({ id: Date.now(), customer: name, total, status: 'pending', note, rewardUsed });
+      state.cart = []; orderNote.value = '';
+      saveState();
+      const msg = encodeURIComponent(
+        `طلب جديد من ${name}:\n${lines}` +
+        (rewardUsed ? `\nمكافأة الولاء (${goal}/${goal}): مؤهل لقطعة مجانية/خصم` : '') +
+        (!rewardUsed && minOrder > 0 && total < minOrder ? `\nملاحظة النقاط: أقل من الحد الأدنى (${minOrder})` : '') +
+        (note ? `\nملاحظة: ${note}` : '') +
+        `\nالمجموع الكلي: ${total}`
+      );
+      window.open(`https://wa.me/${state.phone}?text=${msg}`, '_blank');
+    }
+
+    function archiveAndResetSales() {
+      const sales = Number(state.confirmedSales || 0);
+      const commission = Math.round(sales * 0.05);
+      const ordersCount = state.orders.filter(o => o.status === 'confirmed').length;
+      if (sales <= 0 && ordersCount === 0) return alert('لا توجد مبيعات مؤكدة لتصفيرها.');
+      if (!confirm(`تصفير المبيعات (${sales}) والعمولة (${commission}) وحفظها في الأرشيف؟`)) return;
+      const now = new Date();
+      state.salesArchive.unshift({
+        id: Date.now(), year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate(),
+        dateText: now.toLocaleString('ar-SY'), sales, commission, ordersCount
+      });
+      state.confirmedSales = 0;
+      saveState();
+    }
+
+    function clearArchiveFilter() { searchYear.value = ''; searchMonth.value = ''; searchDay.value = ''; renderArchive(); }
+
+    function renderArchive() {
+      const y = searchYear.value.trim(), m = searchMonth.value.trim(), d = searchDay.value.trim();
+      const list = state.salesArchive.filter(e => (!y || String(e.year) === y) && (!m || String(e.month) === m) && (!d || String(e.day) === d));
+      const totalSales = list.reduce((s, x) => s + Number(x.sales || 0), 0);
+      const totalComm = list.reduce((s, x) => s + Number(x.commission || 0), 0);
+      archiveSummary.textContent = `إجمالي البحث: ${totalSales} | العمولة (5%): ${totalComm}`;
+      archiveList.innerHTML = list.map(e => `
+        <div class="archive-item">
+          <div class="row"><strong>${e.year}/${e.month}/${e.day}</strong><span class="muted">${e.dateText || ''}</span></div>
+          <div class="muted">المبيعات: ${e.sales} — العمولة: ${e.commission} — الطلبات: ${e.ordersCount}</div>
+        </div>
+      `).join('') || '<div class="muted">لا توجد سجلات.</div>';
+    }
+
+    function sendDailySummary() {
+      const c = state.orders.filter(o => o.status === 'confirmed').length;
+      const msg = encodeURIComponent(`ملخص Karta اليومي:\nالطلبات المؤكدة: ${c}\nالمبيعات: ${state.confirmedSales}\nالعمولة (5%): ${Math.round(state.confirmedSales * 0.05)}`);
+      window.open(`https://wa.me/${state.phone}?text=${msg}`, '_blank');
+    }
+
+    function copyCustomerLink() {
+      const url = `${location.origin}${location.pathname}?view=customer`;
+      navigator.clipboard?.writeText(url).catch(() => {});
+      alert('رابط الزبون:\n' + url);
+    }
+
+    function exportBackup() { backupArea.value = JSON.stringify(state, null, 2); backupArea.select(); }
+
+    function restoreFromText(txt) {
+      try {
+        const p = JSON.parse(txt);
+        if (!p || !Array.isArray(p.items)) return alert('JSON غير صالح.');
+        state = Object.assign(freshState(), p);
+        saveState();
+      } catch { alert('تعذر قراءة JSON.'); }
+    }
+
+    importBackupInput.addEventListener('change', () => {
+      const f = importBackupInput.files && importBackupInput.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => restoreFromText(String(r.result || ''));
+      r.readAsText(f);
+    });
+
+    function resetFresh() {
+      if (!confirm('تصفير كامل وبدء نسخة جديدة؟')) return;
+      localStorage.removeItem(KEY);
+      state = freshState();
+      saveState();
+    }
+
+    function render() {
+      const goal = normGoal(state.pointsGoal);
+      const minOrder = normMin(state.minOrderForPoint);
+      const pts = Math.max(0, Number(state.points) || 0);
+      const pct = Math.min(100, Math.round((pts / goal) * 100));
+      const rem = Math.max(0, goal - pts);
+
+      confirmedSales.textContent = state.confirmedSales;
+      commissionVal.textContent = Math.round(state.confirmedSales * 0.05);
+      waPhone.value = state.phone;
+      adminPointsVal.textContent = pts;
+      if (document.activeElement !== pointsGoalInput) pointsGoalInput.value = goal;
+      if (document.activeElement !== minOrderForPointInput) minOrderForPointInput.value = minOrder;
+
+      pointsView.textContent = `${pts} / ${goal}`;
+      pointsBarFill.style.width = `${pct}%`;
+      pointsBarFill.classList.toggle('ready', pts >= goal);
+      pointsPct.textContent = `${pct}%`;
+      pointsBarText.textContent = pts >= goal ? 'جاهز لصرف المكافأة!' : `باقي ${rem} ${rem === 1 ? 'نقطة' : 'نقاط'} للمكافأة`;
+      minOrderHint.classList.toggle('hidden', minOrder <= 0);
+      minOrderHint.textContent = minOrder > 0 ? `الحد الأدنى للطلب للحصول على نقطة: ${minOrder}` : '';
+      rewardBanner.classList.toggle('hidden', pts < goal);
+
+      adminItemsList.innerHTML = state.items.map(i => `
+        <div class="row" style="margin-top:8px">
+          <div class="item-left">
+            <img class="thumb" src="${i.image || FALLBACK_IMG}" alt="${i.name}" />
+            <div><div>${i.name} (${i.price})</div><span class="badge ${i.available !== false ? 'badge-ok' : 'badge-off'}">${i.available !== false ? 'متوفر' : 'نفد مؤقتاً'}</span></div>
+          </div>
+          <div class="actions">
+            <button class="btn-slate" onclick="toggleAvailability(${i.id})">${i.available !== false ? 'إيقاف' : 'تفعيل'}</button>
+            <button class="btn-slate" onclick="editItemDetails(${i.id})">تعديل</button>
+            <button class="btn-slate" onclick="startEditImage(${i.id})">صورة</button>
+            <button class="btn-red" onclick="deleteItem(${i.id})">حذف</button>
+          </div>
+        </div>
+      `).join('');
+
+      const filter = orderFilter ? orderFilter.value : 'all';
+      const orders = state.orders.filter(o => filter === 'all' || o.status === filter);
+      ordersList.innerHTML = orders.map(o => {
+        const lbl = o.status === 'confirmed' ? 'مؤكد' : (o.status === 'cancelled' ? 'ملغى' : 'بانتظار');
+        return `
+          <div class="row" style="margin-top:6px">
+            <div><div>${o.customer} (${o.total}) — <span class="muted">${lbl}</span></div>${o.note ? `<div class="muted">ملاحظة: ${o.note}</div>` : ''}</div>
+            <div class="actions">
+              ${o.status === 'pending' ? `<button class="btn-amber" onclick="confirmOrder(${o.id})">تأكيد</button>` : ''}
+              ${o.status !== 'cancelled' ? `<button class="btn-red" onclick="cancelOrder(${o.id})">إلغاء</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="muted">لا توجد طلبات.</div>';
+
+      customerItemsList.innerHTML = state.items.map(i => `
+        <div class="row" style="margin-top:8px">
+          <div class="item-left">
+            <img class="thumb" src="${i.image || FALLBACK_IMG}" alt="${i.name}" />
+            <div><div>${i.name} (${i.price})</div>${i.available === false ? '<span class="badge badge-off">نفد مؤقتاً</span>' : ''}</div>
+          </div>
+          <button class="btn-amber" ${i.available === false ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''} onclick="addToCart(${i.id})">أضف</button>
+        </div>
+      `).join('');
+
+      cartItemsList.innerHTML = state.cart.map(x => `
+        <div class="row" style="margin-top:6px">
+          <span>${x.name} — سعر الوحدة: ${x.price} (${x.price * x.qty})</span>
+          <div class="actions">
+            <button class="btn-slate" onclick="changeQty(${x.id}, -1)">-</button>
+            <strong>${x.qty}</strong>
+            <button class="btn-slate" onclick="changeQty(${x.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      if (!state.cart.length) cartSummary.textContent = 'السلة فارغة';
+      else {
+        const count = state.cart.reduce((s, x) => s + x.qty, 0);
+        const total = state.cart.reduce((s, x) => s + Number(x.price) * x.qty, 0);
+        const extra = minOrder > 0 ? (total >= minOrder ? ' — مؤهل لنقطة' : ` — ينقصك ${minOrder - total} لنقطة`) : '';
+        cartSummary.textContent = `العناصر: ${count} — المجموع: ${total}${extra}`;
+      }
+
+      renderArchive();
+    }
+
+    try {
+      const blob = new Blob([JSON.stringify({ name: 'Karta', short_name: 'Karta', start_url: './', display: 'standalone', background_color: '#0b1220', theme_color: '#0b1220' })], { type: 'application/manifest+json' });
+      const l = document.createElement('link'); l.rel = 'manifest'; l.href = URL.createObjectURL(blob); document.head.appendChild(l);
+    } catch {}
+
+    if (new URLSearchParams(location.search).get('view') === 'customer') { tabAdmin.classList.add('hidden'); switchTab('customer'); }
+    render();
+  </script>
 </body>
 </html>
